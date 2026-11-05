@@ -1,0 +1,11 @@
+## 2026-11-05
+Since 2026-11-05:
+  SPY buy-and-hold   +0.00%  (734.95 -> 734.95)
+  bot                -0.07%  ($100,000 -> $99,933)
+  claude             -0.09%  ($100,000 -> $99,911)
+== bot (PA3DIC6IM)  equity $99,932.72  cash $1,008.65  options BP $43,434.41  options max-loss $0
+   stock QLD 192.774 @ 73.45  value $14,073  P/L $-87
+   stock SHY 1039.02 @ 81.67  value $84,852  P/L $-5
+== claude (PA3PQ5LBB)  equity $99,912.30  cash $25,182.98  options BP $62,547.64  options max-loss $0
+   stock QQQ 38 @ 652.05  value $24,736  P/L $-42
+   stock SPY 68 @ 735.87  value $49,994  P/L $-46
