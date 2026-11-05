@@ -1,11 +1,11 @@
 """The live bot: the backtested winner from research/ (see STRATEGY.md).
 
-80% "ETF strategy": 50% trend-filtered 2x risk parity (QLD/UBT/UGL, monthly) + 50% QLD while QQQ is in a
-           calm uptrend (daily), SHY otherwise.
-20% "BTC trend": bitcoin while BTC closes above its 100-day average, SHY otherwise.
+50% "ETF strategy": 30% trend-filtered 2x risk parity (QLD/UBT/UGL, monthly) + 70% TQQQ while QQQ is in a
+           calm uptrend (daily); SHY otherwise.
+50% "crypto trend": half BTC, half ETH, each held while it closes above its 50-day average; cash otherwise.
 
 Runs once a day. Signals use completed daily closes only, matching the backtest's "decide at close, trade
-next open". On days the stock market is closed (weekends, holidays) only the bitcoin sleeve is managed.
+next open". On days the stock market is closed (weekends, holidays) only the crypto sleeve is managed.
 """
 from __future__ import annotations
 
@@ -28,11 +28,10 @@ from .config import LOG_DIR
 
 ET = ZoneInfo("America/New_York")
 
-# ETF strategy settings, chosen in research/robust.py (every neighbouring setting also beat SPY).
+# Chosen in research/maxgrowth.py + maxgrowth_rank.py (highest growth that held up in both 2015-20 and 2021-26).
 P = dict(rp_assets=("QQQ", "TLT", "GLD"), rp_lb=63, rp_sma=200, lev={"QQQ": "QLD", "TLT": "UBT", "GLD": "UGL"},
-         tv_signal="QQQ", tv_on="QLD", tv_sma=150, tv_cap=0.30, rp_share=0.5, off="SHY")
-# Crypto sleeve, chosen in research/final_compare.py.
-CRYPTO = dict(share=0.20, symbol="BTC/USD", sma=100)
+         tv_signal="QQQ", tv_on="TQQQ", tv_sma=150, tv_cap=0.30, rp_share=0.3, off="SHY")
+CRYPTO = dict(share=0.50, coins=("BTC/USD", "ETH/USD"), sma=50)  # each coin gets share/len(coins); off = cash
 SIGNALS = ["QQQ", "TLT", "GLD", "SHY"]
 CASH_BUFFER = 0.01          # keep 1% uninvested for fees/rounding
 DRIFT = 0.02                # trade a holding only when it is >2% of equity off target
@@ -62,13 +61,14 @@ def history(b: Broker, years: int = 2) -> pd.DataFrame:
     return C[C.index < today].ffill()
 
 
-def btc_history(days: int = 400) -> pd.Series:
-    """Daily BTC/USD closes (UTC days), completed days only."""
+def crypto_history(days: int = 400) -> pd.DataFrame:
+    """Daily closes (UTC days) for the crypto sleeve, completed days only."""
     bars = CryptoHistoricalDataClient().get_crypto_bars(CryptoBarsRequest(
-        symbol_or_symbols=CRYPTO["symbol"], timeframe=TimeFrame.Day,
+        symbol_or_symbols=list(CRYPTO["coins"]), timeframe=TimeFrame.Day,
         start=datetime.now(timezone.utc) - timedelta(days=days))).df.reset_index()
-    s = bars.set_index(pd.to_datetime(bars["timestamp"]).dt.tz_localize(None).dt.normalize())["close"]
-    return s[s.index < pd.Timestamp(datetime.now(timezone.utc).date())]
+    bars["date"] = pd.to_datetime(bars["timestamp"]).dt.tz_localize(None).dt.normalize()
+    px = bars.pivot(index="date", columns="symbol", values="close").sort_index()
+    return px[px.index < pd.Timestamp(datetime.now(timezone.utc).date())]
 
 
 def target_weights(C: pd.DataFrame, today: pd.Timestamp | None = None) -> tuple[dict, dict]:
@@ -90,17 +90,21 @@ def target_weights(C: pd.DataFrame, today: pd.Timestamp | None = None) -> tuple[
     return target, diag
 
 
-def btc_signal(btc: pd.Series) -> tuple[bool, dict]:
-    sma = btc.rolling(CRYPTO["sma"]).mean()
-    on = bool(btc.iloc[-1] > sma.iloc[-1])
-    return on, dict(btc_as_of=str(btc.index[-1].date()), btc=round(float(btc.iloc[-1]), 2),
-                    btc_sma100=round(float(sma.iloc[-1]), 2), btc_on=on)
+def crypto_signal(px: pd.DataFrame) -> tuple[dict, dict]:
+    """{coin: True/False} — held while the last completed close is above its n-day average."""
+    sma = px.rolling(CRYPTO["sma"]).mean()
+    on = {c: bool(px[c].iloc[-1] > sma[c].iloc[-1]) for c in CRYPTO["coins"]}
+    diag = {c: f"{px[c].iloc[-1]:,.2f} vs sma{CRYPTO['sma']} {sma[c].iloc[-1]:,.2f} -> {'ON' if on[c] else 'off'}"
+            for c in CRYPTO["coins"]}
+    return on, dict(crypto_as_of=str(px.index[-1].date()), crypto=diag)
 
 
-def combine(etf: dict, btc_on: bool) -> dict:
+def combine(etf: dict, crypto_on: dict) -> dict:
+    """ETF weights scaled to (1 - crypto share); each 'on' coin gets an equal slice; 'off' slices stay cash."""
     out = {k: v * (1 - CRYPTO["share"]) for k, v in etf.items()}
-    dest = CRYPTO["symbol"] if btc_on else P["off"]
-    out[dest] = out.get(dest, 0) + CRYPTO["share"]
+    for coin, on in crypto_on.items():
+        if on:
+            out[coin] = out.get(coin, 0) + CRYPTO["share"] / len(CRYPTO["coins"])
     return {k: round(v, 4) for k, v in out.items()}
 
 
@@ -163,8 +167,8 @@ def run(b: Broker, dry: bool = False, force: bool = False):
         b.cancel_all()
         log("cancelled_stale_orders")
     etf, diag = target_weights(history(b))
-    btc_on, bdiag = btc_signal(btc_history())
-    target = combine(etf, btc_on)
+    crypto_on, bdiag = crypto_signal(crypto_history())
+    target = combine(etf, crypto_on)
     log("signal", target=target, market_open=market_open, **diag, **bdiag)
     rebalance(b, target, dry, crypto_only=not market_open)
     if not dry:

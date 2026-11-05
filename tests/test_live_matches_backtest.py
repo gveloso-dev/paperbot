@@ -15,7 +15,7 @@ def test_live_equals_backtest():
     C = pd.read_parquet(DATA)[["QQQ", "TLT", "GLD", "SHY"]].ffill().loc["2010":]
     rp = S.rp_trend(C, P["rp_assets"], lb=P["rp_lb"], n=P["rp_sma"], trade=P["lev"], off=P["off"])
     tv = S.trend_vol(C, P["tv_signal"], P["tv_on"], P["off"], P["tv_sma"], P["tv_cap"], off=P["off"])
-    w = S.blend((rp, .5), (tv, .5))
+    w = S.blend((rp, P["rp_share"]), (tv, 1 - P["rp_share"]))
     idx = C.index
     # month ends, days after month ends, and random mid-month days
     checks = [d for i, d in enumerate(idx[300:-1], 300) if idx[i + 1].month != d.month][-12:]
@@ -27,15 +27,16 @@ def test_live_equals_backtest():
         assert target == expect, (d, target, expect)
 
 
-def test_combine_and_btc_signal():
-    from paperbot.live import CRYPTO, btc_signal, combine
-    etf = {"QLD": 0.25, "SHY": 0.75}
-    on = combine(etf, True)
-    assert on == {"QLD": 0.2, "SHY": 0.6, "BTC/USD": 0.2}
-    off = combine(etf, False)
-    assert off == {"QLD": 0.2, "SHY": 0.8}
-    assert abs(sum(on.values()) - 1) < 1e-9 and abs(sum(off.values()) - 1) < 1e-9
-    up = pd.Series(range(1, 151), dtype=float, index=pd.date_range("2025-01-01", periods=150))
-    assert btc_signal(up)[0] is True
-    assert btc_signal(up[::-1].set_axis(up.index))[0] is False
-    assert CRYPTO["sma"] == 100 and CRYPTO["share"] == 0.20
+def test_combine_and_crypto_signal():
+    from paperbot.live import CRYPTO, combine, crypto_signal
+    etf = {"TQQQ": 0.7, "SHY": 0.3}
+    both = combine(etf, {"BTC/USD": True, "ETH/USD": True})
+    assert both == {"TQQQ": 0.35, "SHY": 0.15, "BTC/USD": 0.25, "ETH/USD": 0.25}
+    one = combine(etf, {"BTC/USD": True, "ETH/USD": False})
+    assert one == {"TQQQ": 0.35, "SHY": 0.15, "BTC/USD": 0.25}          # ETH slice stays in cash
+    assert abs(sum(both.values()) - 1) < 1e-9
+    idx = pd.date_range("2025-01-01", periods=120)
+    px = pd.DataFrame({"BTC/USD": range(1, 121), "ETH/USD": range(120, 0, -1)}, index=idx, dtype=float)
+    on, _ = crypto_signal(px)
+    assert on == {"BTC/USD": True, "ETH/USD": False}
+    assert CRYPTO["sma"] == 50 and CRYPTO["share"] == 0.5

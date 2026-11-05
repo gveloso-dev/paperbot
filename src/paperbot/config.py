@@ -12,7 +12,7 @@ LOG_DIR = ROOT / "logs"
 JOURNAL_DIR = ROOT / "journal"
 
 # Start of the head-to-head; the scoreboard measures SPY buy-and-hold from this date.
-START_DATE = "2026-11-05"  # $5k account PA30N8TY6 started trading this evening
+START_DATE = "2026-11-05"  # Ultimate Bot PA3F4R2AN ($10k) started this evening
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,7 @@ def account(name: str) -> AccountCfg:
         raise SystemExit(f"missing {e.args[0]} in .env (or env vars)") from None
 
 
-ACCOUNTS = ("bot", "claude")
+ACCOUNTS = ("bot",)
 
 # Hard guardrails, enforced for both accounts on every order.
 RISK = dict(

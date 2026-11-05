@@ -1,21 +1,17 @@
 # paperbot
 
-One backtested trading bot running daily on an Alpaca paper account that started with $5,000 (PA30N8TY6), the size
-of the planned real account. It's scored against buying and holding SPY from 2026-11-05.
+One backtested trading bot, "Ultimate Bot", running daily on an Alpaca paper account that started with $10,000
+(PA3F4R2AN). It's scored against buying and holding SPY from 2026-11-05.
 
-| Account | Alpaca paper | Who decides |
-|---|---|---|
-| `bot` | PA30N8TY6 ($5k) | `live.py`: the backtest winner (see [STRATEGY.md](STRATEGY.md)), runs automatically every day |
-| `claude` | PA3PQ5LBB | inactive: Claude's manual account from day 1 |
 
-**Strategy:** 80% ETF strategy (trend-filtered 2x risk parity, plus QLD while QQQ is in a calm uptrend) and 20%
-bitcoin while BTC is above its 100-day average; SHY otherwise. Backtest 2015-2026: 30%/yr with a worst drop of -23%,
-vs SPY's 13%/yr and -34%. It was chosen over about 10,000 options and 70 crypto variants (see STRATEGY.md).
+**Strategy:** 50% aggressive ETF strategy (TQQQ in calm QQQ uptrends plus trend-filtered 2x risk parity) and 50%
+crypto trend (BTC and ETH, each held while above its 50-day average). Backtest 2021-2026: 36%/yr with a worst drop of
+-43%, vs SPY's 14%/yr. Picked as the highest growth that held up in every era tested (see STRATEGY.md).
 
 ## Automation
 
 `.github/workflows/bot.yml` runs on GitHub Actions every day at 14:45 UTC (9:45 ET in winter, 10:45 in summer).
-On weekends and holidays it only manages bitcoin. It runs `paperbot bot-run`, appends the scoreboard to `logs/scoreboard.md`, and commits the logs.
+On weekends and holidays it only manages the crypto. It runs `paperbot bot-run`, appends the scoreboard to `logs/scoreboard.md`, and commits the logs.
 Alpaca's market clock tells it when stocks can trade. To run it by hand, use Actions → daily-bot → Run workflow
 (it has a dry-run option). API keys are stored as repo secrets.
 

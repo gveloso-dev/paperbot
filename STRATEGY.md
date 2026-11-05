@@ -1,9 +1,38 @@
 # How the bot's strategy was chosen
 
-**Live strategy (since 2026-11-05, $5,000 paper account PA30N8TY6):**
-- **80% ETF strategy:** half trend-filtered 2x risk parity (QLD/UBT/UGL, rebalanced monthly), half QLD while QQQ is in
-  a calm uptrend (checked daily), SHY otherwise.
-- **20% bitcoin:** held while BTC closes above its 100-day average, SHY otherwise.
+**Live strategy, "Ultimate Bot" (since 2026-11-05, $10,000 paper account PA3F4R2AN). Goal: the most long-run growth
+that history shows survives every crash; no drawdown cap.**
+- **50% ETF strategy:** 30% trend-filtered 2x risk parity (QLD/UBT/UGL, monthly) + 70% TQQQ (3x QQQ) while QQQ is
+  above its 150-day average and 20-day volatility is under 30%; SHY otherwise.
+- **50% crypto trend:** 25% BTC and 25% ETH, each held while it closes above its 50-day average; cash otherwise.
+
+| $10k backtest (as a single account) | Per year | Worst drop | $10,000 became |
+|---|---|---|---|
+| 2015-2026 | 47.2% | -42.7% | $968,000 (mostly bitcoin's 2015-17 and 2020-21 booms) |
+| 2021-2026 (closest to today's markets) | 36.1% | -42.7% | $60,500 |
+| SPY 2015-2026 | 13.2% | -33.7% | |
+
+Year by year, bot vs SPY: 2015 +20%/+1%, 2016 +18%/+12%, 2017 +139%/+22%, 2018 -4%/-5%, 2019 +55%/+31%,
+2020 +216%/+18%, 2021 +113%/+29%, **2022 -33%/-18%**, 2023 +94%/+26%, 2024 +39%/+25%, 2025 +41%/+18%, 2026 +12%/+9%.
+
+How it was picked (`research/maxgrowth.py`, `maxgrowth_rank.py`):
+- **Search:** 2x vs 3x leverage, leg weights 30/50/70%, four crypto rules, crypto share 0-100%.
+- **Ranking:** by the worse of the two eras' annual growth (2015-20 and 2021-26), so one era's bubble can't win it.
+- **Result:** a plateau of mixes made 35-38%/yr in both eras. The pick has the best Sharpe on that plateau (1.50),
+  giving up 1-2 points of return to cut the worst drop from -49% to -43%.
+- **Robustness:** all seven crypto rules gave 30-36%/yr in 2021-26, and crypto shares from 30% to 70% change
+  returns smoothly.
+- **Ruled out:** 100% crypto (bigger backtest number, but -57% to -59% drops and all of it riding on crypto), plain
+  3x QQQ trend (-98% in the dot-com crash), and survivor-biased alt-coin rotation.
+
+**Risks to accept:**
+- **Big drops:** expect -40% to -50%. The TQQQ leg fell 56% in the dot-com test, and crypto can halve in months.
+- **Crypto history is short:** about two cycles. Its early-years returns won't repeat; the 2021-26 numbers are the
+  realistic guide.
+
+---
+
+# Earlier steps
 
 ## Final comparison across markets (as $5k accounts, same years)
 

@@ -17,3 +17,5 @@ Since 2026-11-05:
   bot                -0.07%  ($5,000 -> $4,997)
 == bot (PA30N8TY6)  equity $4,996.68  cash $4,028.92  options BP $4,028.92  options max-loss $0
    crypto BTCUSD 0.0127361 @ 76,055.98  value $968  P/L $-1
+
+## 2026-11-05 (evening): all old paper accounts deleted. New Ultimate Bot PA3F4R2AN, $10,000 (50% aggressive ETF + 50% BTC/ETH trend). Signals defensive tonight; first ETF buys at the next open.

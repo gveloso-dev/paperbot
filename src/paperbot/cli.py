@@ -1,6 +1,6 @@
 """paperbot CLI. Every opening order goes through risk.py; --dry-run prints without sending.
 
-  paperbot status [bot|claude|all]
+  paperbot status
   paperbot bot-run [--dry-run] [--force]     (the backtested strategy, account 'bot')
   paperbot signal                             (today's target weights, no trading)
   paperbot chain SYM [--cp P] [--dte 20-45] [--otm 0-12]
@@ -59,7 +59,7 @@ def cmd_signal(args):
 
 
 def cmd_chain(args):
-    b = Broker(account("claude"))
+    b = Broker(account("bot"))
     px = b.price(args.symbol)
     lo, hi = (float(x) for x in args.otm.split("-"))
     dmin, dmax = (int(x) for x in args.dte.split("-"))
