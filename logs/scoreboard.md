@@ -11,3 +11,9 @@ Since 2026-11-05:
    stock SPY 68 @ 735.87  value $49,994  P/L $-46
 
 ## 2026-11-05 (evening): switched to the $5k account PA30N8TY6 running ETF strategy + 20% BTC trend. Bought $990 BTC; ETFs fill at the next open.
+## 2026-11-05
+Since 2026-11-05:
+  SPY buy-and-hold   +0.00%  (733.00 -> 733.00)
+  bot                -0.07%  ($5,000 -> $4,997)
+== bot (PA30N8TY6)  equity $4,996.68  cash $4,028.92  options BP $4,028.92  options max-loss $0
+   crypto BTCUSD 0.0127361 @ 76,055.98  value $968  P/L $-1
