@@ -1,0 +1,9 @@
+{"ts": "2026-11-05T20:21:50+00:00", "event": "run_start", "account": "PA3DIC6IM", "equity": 100000.0, "dry": true}
+{"ts": "2026-11-05T20:21:51+00:00", "event": "core_rebalance", "symbol": "SPY", "side": "buy", "qty": 108, "from_pct": "0.0%", "dry": true}
+{"ts": "2026-11-05T20:21:51+00:00", "event": "entry_skip", "reason": "credit 1.14 < 20% of width", "short": "SPY261204P00695000"}
+{"ts": "2026-11-05T20:22:07+00:00", "event": "run_start", "account": "PA3DIC6IM", "equity": 100000.0, "dry": true}
+{"ts": "2026-11-05T20:22:07+00:00", "event": "core_rebalance", "symbol": "SPY", "side": "buy", "qty": 108, "from_pct": "0.0%", "dry": true}
+{"ts": "2026-11-05T20:22:08+00:00", "event": "entry_skip", "reason": "credit 1.46 < 15% of width", "short": "SPY261204P00705000"}
+{"ts": "2026-11-05T20:22:23+00:00", "event": "run_start", "account": "PA3DIC6IM", "equity": 100000.0, "dry": false}
+{"ts": "2026-11-05T20:22:23+00:00", "event": "core_rebalance", "symbol": "SPY", "side": "buy", "qty": 108, "from_pct": "0.0%", "dry": false}
+{"ts": "2026-11-05T20:22:24+00:00", "event": "entry_skip", "reason": "credit 1.36 < 15% of width", "short": "SPY261204P00705000"}

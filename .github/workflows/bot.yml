@@ -1,0 +1,48 @@
+name: daily-bot
+
+on:
+  schedule:
+    # 14:45 UTC on weekdays = 9:45 ET in winter, 10:45 ET in summer. The bot checks Alpaca's
+    # market clock itself, so holidays are skipped.
+    - cron: "45 14 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (no orders)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BOT_API_KEY: ${{ secrets.BOT_API_KEY }}
+      BOT_API_SECRET: ${{ secrets.BOT_API_SECRET }}
+      BOT_ACCOUNT: ${{ secrets.BOT_ACCOUNT }}
+      CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
+      CLAUDE_API_SECRET: ${{ secrets.CLAUDE_API_SECRET }}
+      CLAUDE_ACCOUNT: ${{ secrets.CLAUDE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --no-dev
+      - name: Run bot
+        run: uv run paperbot bot-run ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Scoreboard
+        run: |
+          mkdir -p logs
+          { echo "## $(date -u +%F)"; uv run paperbot score; uv run paperbot status; } | tee -a logs/scoreboard.md
+      - name: Save logs to the repo
+        run: |
+          git config user.name "paperbot"
+          git config user.email "paperbot@users.noreply.github.com"
+          git add logs/
+          git diff --cached --quiet || git commit -m "bot log $(date -u +%F)" && git push

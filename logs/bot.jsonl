@@ -1,0 +1,13 @@
+{"ts": "2026-11-05T20:34:05+00:00", "event": "signal", "target": {"QLD": 0.143, "SHY": 0.857}, "as_of": "2026-11-04", "qqq": 691.95, "qqq_sma150": 705.29, "qqq_vol20": 0.23, "rp_leg": {"QLD": 0.286, "SHY": 0.714}, "tv_leg": {"SHY": 1.0}}
+{"ts": "2026-11-05T20:34:05+00:00", "event": "order", "symbol": "SPY", "side": "sell", "notional": 79509.6, "full_exit": true, "dry": true}
+{"ts": "2026-11-05T20:34:05+00:00", "event": "order", "symbol": "QLD", "side": "buy", "notional": 14159.75, "full_exit": false, "dry": true}
+{"ts": "2026-11-05T20:34:05+00:00", "event": "order", "symbol": "SHY", "side": "buy", "notional": 84859.49, "full_exit": false, "dry": true}
+{"ts": "2026-11-05T20:34:05+00:00", "event": "done", "equity": 100019.44, "positions": {"SPY": 79509.6}}
+{"ts": "2026-11-05T20:34:09+00:00", "event": "signal", "target": {"QLD": 0.143, "SHY": 0.857}, "as_of": "2026-11-04", "qqq": 691.95, "qqq_sma150": 705.29, "qqq_vol20": 0.23, "rp_leg": {"QLD": 0.286, "SHY": 0.714}, "tv_leg": {"SHY": 1.0}}
+{"ts": "2026-11-05T20:34:09+00:00", "event": "order", "symbol": "SPY", "side": "sell", "notional": 79510.68, "full_exit": true, "dry": false}
+{"ts": "2026-11-05T20:34:09+00:00", "event": "order", "symbol": "QLD", "side": "buy", "notional": 14159.29, "full_exit": false, "dry": false}
+{"ts": "2026-11-05T20:34:09+00:00", "event": "order", "symbol": "SHY", "side": "buy", "notional": 84856.74, "full_exit": false, "dry": false}
+{"ts": "2026-11-05T20:34:14+00:00", "event": "done", "equity": 100018.21, "positions": {"QLD": 14155.42, "SHY": 84854.13}}
+{"ts": "2026-11-05T20:34:28+00:00", "event": "signal", "target": {"QLD": 0.143, "SHY": 0.857}, "as_of": "2026-11-04", "qqq": 691.95, "qqq_sma150": 705.29, "qqq_vol20": 0.23, "rp_leg": {"QLD": 0.286, "SHY": 0.714}, "tv_leg": {"SHY": 1.0}}
+{"ts": "2026-11-05T20:34:28+00:00", "event": "no_trades", "equity": 100020.13, "reason": "all holdings within 2% of target"}
+{"ts": "2026-11-05T20:34:28+00:00", "event": "done", "equity": 100020.13, "positions": {"QLD": 14157.35, "SHY": 84854.13}}
