@@ -19,3 +19,8 @@ Since 2026-11-05:
    crypto BTCUSD 0.0127361 @ 76,055.98  value $968  P/L $-1
 
 ## 2026-11-05 (evening): all old paper accounts deleted. New Ultimate Bot PA3F4R2AN, $10,000 (50% aggressive ETF + 50% BTC/ETH trend). Signals defensive tonight; first ETF buys at the next open.
+## 2026-11-05
+Since 2026-11-05:
+  SPY buy-and-hold   +0.00%  (733.00 -> 733.00)
+  bot                +0.00%  ($10,000 -> $10,000)
+== bot (PA3F4R2AN)  equity $10,000.00  cash $10,000.00  options BP $10,000.00  options max-loss $0
