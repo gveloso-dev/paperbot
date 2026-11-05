@@ -25,3 +25,17 @@ def test_live_equals_backtest():
         target, _ = target_weights(C.iloc[: i + 1], today=idx[i + 1])
         expect = {k: round(float(v), 4) for k, v in w.loc[d].items() if v and abs(v) > 1e-6}
         assert target == expect, (d, target, expect)
+
+
+def test_combine_and_btc_signal():
+    from paperbot.live import CRYPTO, btc_signal, combine
+    etf = {"QLD": 0.25, "SHY": 0.75}
+    on = combine(etf, True)
+    assert on == {"QLD": 0.2, "SHY": 0.6, "BTC/USD": 0.2}
+    off = combine(etf, False)
+    assert off == {"QLD": 0.2, "SHY": 0.8}
+    assert abs(sum(on.values()) - 1) < 1e-9 and abs(sum(off.values()) - 1) < 1e-9
+    up = pd.Series(range(1, 151), dtype=float, index=pd.date_range("2025-01-01", periods=150))
+    assert btc_signal(up)[0] is True
+    assert btc_signal(up[::-1].set_axis(up.index))[0] is False
+    assert CRYPTO["sma"] == 100 and CRYPTO["share"] == 0.20

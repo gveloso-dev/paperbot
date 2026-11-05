@@ -1,19 +1,26 @@
-"""The live bot: the backtested winner from research/ ("RP-trend 2x + QQQ trend/vol", see STRATEGY.md).
+"""The live bot: the backtested winner from research/ (see STRATEGY.md).
 
-Runs once per trading day after the open. Signals use completed daily closes only (yesterday and earlier),
-matching the backtest's "decide at close, trade next open". It computes target weights with the same
-functions the backtest used (paperbot.strategies), then rebalances the account toward them.
+80% "ETF strategy": 50% trend-filtered 2x risk parity (QLD/UBT/UGL, monthly) + 50% QLD while QQQ is in a
+           calm uptrend (daily), SHY otherwise.
+20% "BTC trend": bitcoin while BTC closes above its 100-day average, SHY otherwise.
+
+Runs once a day. Signals use completed daily closes only, matching the backtest's "decide at close, trade
+next open". On days the stock market is closed (weekends, holidays) only the bitcoin sleeve is managed.
 """
 from __future__ import annotations
 
 import json
+import time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 from alpaca.data.enums import Adjustment, DataFeed
-from alpaca.data.requests import StockBarsRequest
+from alpaca.data.historical.crypto import CryptoHistoricalDataClient
+from alpaca.data.requests import CryptoBarsRequest, StockBarsRequest
 from alpaca.data.timeframe import TimeFrame
+from alpaca.trading.enums import OrderSide, TimeInForce
+from alpaca.trading.requests import MarketOrderRequest
 
 from . import strategies as S
 from .broker import Broker
@@ -21,12 +28,14 @@ from .config import LOG_DIR
 
 ET = ZoneInfo("America/New_York")
 
-# Chosen in research/robust.py; every neighbouring setting also beat SPY (see STRATEGY.md).
+# ETF strategy settings, chosen in research/robust.py (every neighbouring setting also beat SPY).
 P = dict(rp_assets=("QQQ", "TLT", "GLD"), rp_lb=63, rp_sma=200, lev={"QQQ": "QLD", "TLT": "UBT", "GLD": "UGL"},
          tv_signal="QQQ", tv_on="QLD", tv_sma=150, tv_cap=0.30, rp_share=0.5, off="SHY")
+# Crypto sleeve, chosen in research/final_compare.py.
+CRYPTO = dict(share=0.20, symbol="BTC/USD", sma=100)
 SIGNALS = ["QQQ", "TLT", "GLD", "SHY"]
 CASH_BUFFER = 0.01          # keep 1% uninvested for fees/rounding
-DRIFT = 0.02                # rebalance a holding only when it is >2% of equity off target
+DRIFT = 0.02                # trade a holding only when it is >2% of equity off target
 
 
 def log(event: str, **kw):
@@ -37,8 +46,9 @@ def log(event: str, **kw):
     print(f"[{event}] " + ", ".join(f"{k}={v}" for k, v in kw.items()))
 
 
+# ---------------- signals ----------------
 def history(b: Broker, years: int = 2) -> pd.DataFrame:
-    """Dividend-adjusted daily closes for the signal ETFs, completed sessions only (before today, ET)."""
+    """Dividend-adjusted daily closes for the ETF signals, completed sessions only (before today, ET)."""
     start = datetime.now(ET) - timedelta(days=365 * years)
     req = dict(symbol_or_symbols=SIGNALS, timeframe=TimeFrame.Day, start=start, adjustment=Adjustment.ALL)
     try:
@@ -52,9 +62,18 @@ def history(b: Broker, years: int = 2) -> pd.DataFrame:
     return C[C.index < today].ffill()
 
 
+def btc_history(days: int = 400) -> pd.Series:
+    """Daily BTC/USD closes (UTC days), completed days only."""
+    bars = CryptoHistoricalDataClient().get_crypto_bars(CryptoBarsRequest(
+        symbol_or_symbols=CRYPTO["symbol"], timeframe=TimeFrame.Day,
+        start=datetime.now(timezone.utc) - timedelta(days=days))).df.reset_index()
+    s = bars.set_index(pd.to_datetime(bars["timestamp"]).dt.tz_localize(None).dt.normalize())["close"]
+    return s[s.index < pd.Timestamp(datetime.now(timezone.utc).date())]
+
+
 def target_weights(C: pd.DataFrame, today: pd.Timestamp | None = None) -> tuple[dict, dict]:
-    """Weights decided at the last completed close. A placeholder row for `today` lets the monthly
-    leg recognise whether that close was a month end (exactly as in the backtest)."""
+    """ETF-strategy weights decided at the last completed close (sums to 1). A placeholder row for `today`
+    lets the monthly leg recognise whether that close was a month end (exactly as in the backtest)."""
     today = today or pd.Timestamp(datetime.now(ET).date())
     C2 = pd.concat([C, pd.DataFrame(index=[today], columns=C.columns, dtype=float)]).ffill()
     rp = S.rp_trend(C2, P["rp_assets"], lb=P["rp_lb"], n=P["rp_sma"], trade=P["lev"], off=P["off"])
@@ -71,52 +90,83 @@ def target_weights(C: pd.DataFrame, today: pd.Timestamp | None = None) -> tuple[
     return target, diag
 
 
-def rebalance(b: Broker, target: dict, dry: bool):
+def btc_signal(btc: pd.Series) -> tuple[bool, dict]:
+    sma = btc.rolling(CRYPTO["sma"]).mean()
+    on = bool(btc.iloc[-1] > sma.iloc[-1])
+    return on, dict(btc_as_of=str(btc.index[-1].date()), btc=round(float(btc.iloc[-1]), 2),
+                    btc_sma100=round(float(sma.iloc[-1]), 2), btc_on=on)
+
+
+def combine(etf: dict, btc_on: bool) -> dict:
+    out = {k: v * (1 - CRYPTO["share"]) for k, v in etf.items()}
+    dest = CRYPTO["symbol"] if btc_on else P["off"]
+    out[dest] = out.get(dest, 0) + CRYPTO["share"]
+    return {k: round(v, 4) for k, v in out.items()}
+
+
+# ---------------- trading ----------------
+def _holdings(b: Broker) -> dict:
+    """symbol -> market value for stocks and crypto (crypto keyed as 'BTC/USD')."""
+    out = {}
+    for p in b.positions():
+        ac = p.asset_class.value
+        if ac == "us_equity":
+            out[p.symbol] = float(p.market_value)
+        elif ac == "crypto":
+            sym = p.symbol if "/" in p.symbol else f"{p.symbol[:-3]}/{p.symbol[-3:]}"
+            out[sym] = float(p.market_value)
+    return out
+
+
+def rebalance(b: Broker, target: dict, dry: bool, crypto_only: bool = False):
     eq = b.equity()
-    held = {s: float(p.market_value) for s, p in b.stock_positions().items()}
+    held = _holdings(b)
     plan = []
     for sym in sorted(set(target) | set(held)):
+        is_crypto = "/" in sym
+        if crypto_only and not is_crypto:
+            continue
         want = target.get(sym, 0.0) * eq * (1 - CASH_BUFFER)
         have = held.get(sym, 0.0)
         diff = want - have
-        full_exit, new_entry = want == 0 and have != 0, have == 0 and want > 0
+        full_exit, new_entry = want == 0 and abs(have) > 1, have == 0 and want > 0
         if abs(diff) > DRIFT * eq or full_exit or new_entry:
-            plan.append((sym, diff, full_exit))
+            plan.append((sym, diff, full_exit, is_crypto))
     if not plan:
         return log("no_trades", equity=round(eq, 2), reason=f"all holdings within {DRIFT:.0%} of target")
-    for sym, diff, full_exit in sorted(plan, key=lambda x: x[1]):  # sells first, freeing cash for buys
-        side = "sell" if diff < 0 else "buy"
-        log("order", symbol=sym, side=side, notional=round(abs(diff), 2), full_exit=full_exit, dry=dry)
+    for sym, diff, full_exit, is_crypto in sorted(plan, key=lambda x: x[1]):  # sells first, then buys
+        side = OrderSide.SELL if diff < 0 else OrderSide.BUY
+        if is_crypto and side == OrderSide.BUY:
+            diff = min(diff, float(b.account().cash) * 0.995)  # crypto buys need settled cash
+            if diff < 10:
+                log("skip", symbol=sym, reason="not enough cash yet for crypto buy"); continue
+        log("order", symbol=sym, side=side.value, notional=round(abs(diff), 2), full_exit=full_exit, dry=dry)
         if dry:
             continue
-        if full_exit:
-            b.trading.close_position(sym)
-        elif side == "sell":
-            qty = round(abs(diff) / b.price(sym), 4)
-            b.submit_stock(sym, qty, "sell")
-        else:
-            b.trading.submit_order(_notional_buy(sym, abs(diff)))
-
-
-def _notional_buy(sym, notional):
-    from alpaca.trading.enums import OrderSide, TimeInForce
-    from alpaca.trading.requests import MarketOrderRequest
-    return MarketOrderRequest(symbol=sym, notional=round(notional, 2), side=OrderSide.BUY, time_in_force=TimeInForce.DAY)
+        try:
+            if full_exit:
+                b.trading.close_position(sym.replace("/", ""))
+            else:
+                b.trading.submit_order(MarketOrderRequest(
+                    symbol=sym, notional=round(abs(diff), 2), side=side,
+                    time_in_force=TimeInForce.GTC if is_crypto else TimeInForce.DAY))
+        except Exception as e:
+            log("order_error", symbol=sym, error=str(e)[:300])
+        if side == OrderSide.SELL:
+            time.sleep(2)  # let sells fill before buys spend the cash
 
 
 def run(b: Broker, dry: bool = False, force: bool = False):
     clock = b.clock()
-    if not clock.is_open and not force:
-        return log("market_closed", next_open=clock.next_open)
+    market_open = clock.is_open or force
     if b.open_orders() and not dry:
         b.cancel_all()
         log("cancelled_stale_orders")
-    C = history(b)
-    target, diag = target_weights(C)
-    log("signal", target=target, **diag)
-    rebalance(b, target, dry)
+    etf, diag = target_weights(history(b))
+    btc_on, bdiag = btc_signal(btc_history())
+    target = combine(etf, btc_on)
+    log("signal", target=target, market_open=market_open, **diag, **bdiag)
+    rebalance(b, target, dry, crypto_only=not market_open)
     if not dry:
-        import time
         time.sleep(5)
-    log("done", equity=round(b.equity(), 2), positions={s: round(float(p.market_value), 2)
-                                                       for s, p in b.stock_positions().items()})
+    log("done", equity=round(b.equity(), 2), positions={k: round(v, 2) for k, v in _holdings(b).items()})

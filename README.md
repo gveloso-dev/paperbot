@@ -1,22 +1,22 @@
 # paperbot
 
-A backtested trading bot running daily on an Alpaca paper account, alongside a Claude-managed account.
-Both are scored against buying and holding SPY from 2026-11-05. Each account started with $100,000.
+One backtested trading bot running daily on an Alpaca paper account that started with $5,000 (PA30N8TY6), the size
+of the planned real account. It's scored against buying and holding SPY from 2026-11-05.
 
 | Account | Alpaca paper | Who decides |
 |---|---|---|
-| `bot` | PA3DIC6IM | `live.py`: the backtest winner (see [STRATEGY.md](STRATEGY.md)), run automatically every weekday |
-| `claude` | PA3PQ5LBB | Claude, by hand through the CLI; reasoning logged in `journal/claude.md` |
+| `bot` | PA30N8TY6 ($5k) | `live.py`: the backtest winner (see [STRATEGY.md](STRATEGY.md)), runs automatically every day |
+| `claude` | PA3PQ5LBB | inactive: Claude's manual account from day 1 |
 
-**Strategy in one line:** 50% trend-filtered 2x risk parity (QLD/UBT/UGL), plus 50% QLD only while QQQ
-is in a calm uptrend, with SHY as the default. Backtest 2007-2026: 19.5%/yr, worst drop -28%, vs SPY's
-10.6%/yr and -55%.
+**Strategy:** 80% ETF strategy (trend-filtered 2x risk parity, plus QLD while QQQ is in a calm uptrend) and 20%
+bitcoin while BTC is above its 100-day average; SHY otherwise. Backtest 2015-2026: 30%/yr with a worst drop of -23%,
+vs SPY's 13%/yr and -34%. It was chosen over about 10,000 options and 70 crypto variants (see STRATEGY.md).
 
 ## Automation
 
-`.github/workflows/bot.yml` runs on GitHub Actions at 14:45 UTC on weekdays (9:45 ET in winter, 10:45 in
-summer). It runs `paperbot bot-run`, appends the scoreboard to `logs/scoreboard.md`, and commits the logs.
-Holidays are skipped using Alpaca's market clock. To run it by hand, use Actions → daily-bot → Run workflow
+`.github/workflows/bot.yml` runs on GitHub Actions every day at 14:45 UTC (9:45 ET in winter, 10:45 in summer).
+On weekends and holidays it only manages bitcoin. It runs `paperbot bot-run`, appends the scoreboard to `logs/scoreboard.md`, and commits the logs.
+Alpaca's market clock tells it when stocks can trade. To run it by hand, use Actions → daily-bot → Run workflow
 (it has a dry-run option). API keys are stored as repo secrets.
 
 ## Commands

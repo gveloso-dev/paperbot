@@ -1,5 +1,39 @@
 # How the bot's strategy was chosen
 
+**Live strategy (since 2026-11-05, $5,000 paper account PA30N8TY6):**
+- **80% ETF strategy:** half trend-filtered 2x risk parity (QLD/UBT/UGL, rebalanced monthly), half QLD while QQQ is in
+  a calm uptrend (checked daily), SHY otherwise.
+- **20% bitcoin:** held while BTC closes above its 100-day average, SHY otherwise.
+
+## Final comparison across markets (as $5k accounts, same years)
+
+| Strategy | 2015-2026 /yr | Worst drop | 2021-2026 /yr (held out) | Worst drop |
+|---|---|---|---|---|
+| **ETF strategy + 20% BTC trend (chosen)** | **30.0%** | **-23%** | **20.4%** | **-23%** |
+| ETF strategy alone | 20.5% | -20% | 16.9% | -20% |
+| ETF strategy with TQQQ (3x) leg | 27.0% | -25% (-38% since 2007, -56% in the dot-com crash) | 21.9% | -25% |
+| BTC trend alone (best crypto by 2015-2020 Sharpe) | 55.7% | -54% | 24.0% | -54% |
+| Best weekly options strategy within a 30% drop | about 5% (up to 13% with optimistic pricing) | -21% to -28% | | |
+| SPY buy and hold | 13.2% | -34% | 13.8% | -25% |
+
+- **Crypto** (`research/crypto.py`, about 70 variants: trend, crossovers, BTC/ETH rotation, volatility targeting,
+  alt-coin rotation): high returns, but even the best rules fell 45-60%. As a 20% slice of the ETF bot it raised returns
+  and its Sharpe from 1.0 to about 1.4, because the two tend to fall at different times. All seven crypto rules tried
+  as that slice, at 0.25% and 0.6% fees, gave 25-32%/yr (2015-26) with worst drops of 23-29%. The simplest
+  (BTC above its 100-day average) was picked for its low turnover.
+- **Weekly options** (`research/options_bt.py`, 10,040 variants: put credit spreads, iron condors, trend-switching
+  spreads, call debit spreads on SPY/QQQ, with stops, profit targets, filters and 5-50% risk per week): priced with a
+  Black-Scholes model fitted to 4,581 real SPY weekly option prices (Alpaca, 2024-26) and corrected to match Cboe's real
+  weekly put-write index (WPUT) for 2006-26. Results:
+  - About 25% of variants wiped out most of the $5k.
+  - The best variant that stayed within a 30% drop made about 5%/yr, or up to 13% with optimistic pricing.
+  - Weekly call debit spreads lost about 7%/yr.
+  - Selling weekly premium earns small, steady gains and occasional large losses, and doesn't beat a good trend strategy.
+
+---
+
+# ETF strategy research (2007-2026)
+
 Backtests run 2007-07 to 2026-11, so every strategy goes through 2008, 2020 and 2022. Signals use the
 close and trades fill at the next day's open. Costs are 5 bps per dollar traded. Leveraged ETFs that
 didn't exist yet are simulated from their index, with fees and borrowing drag calibrated against the

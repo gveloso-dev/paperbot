@@ -2,9 +2,9 @@ name: daily-bot
 
 on:
   schedule:
-    # 14:45 UTC on weekdays = 9:45 ET in winter, 10:45 ET in summer. The bot checks Alpaca's
-    # market clock itself, so holidays are skipped.
-    - cron: "45 14 * * 1-5"
+    # Every day at 14:45 UTC = 9:45 ET in winter, 10:45 ET in summer. On weekends and market
+    # holidays (Alpaca's clock says closed) the bot only manages the bitcoin sleeve.
+    - cron: "45 14 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -27,9 +27,6 @@ jobs:
       BOT_API_KEY: ${{ secrets.BOT_API_KEY }}
       BOT_API_SECRET: ${{ secrets.BOT_API_SECRET }}
       BOT_ACCOUNT: ${{ secrets.BOT_ACCOUNT }}
-      CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
-      CLAUDE_API_SECRET: ${{ secrets.CLAUDE_API_SECRET }}
-      CLAUDE_ACCOUNT: ${{ secrets.CLAUDE_ACCOUNT }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -39,7 +36,7 @@ jobs:
       - name: Scoreboard
         run: |
           mkdir -p logs
-          { echo "## $(date -u +%F)"; uv run paperbot score; uv run paperbot status; } | tee -a logs/scoreboard.md
+          { echo "## $(date -u +%F)"; uv run paperbot score; uv run paperbot status bot; } | tee -a logs/scoreboard.md
       - name: Save logs to the repo
         run: |
           git config user.name "paperbot"

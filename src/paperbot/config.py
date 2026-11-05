@@ -12,7 +12,7 @@ LOG_DIR = ROOT / "logs"
 JOURNAL_DIR = ROOT / "journal"
 
 # Start of the head-to-head; the scoreboard measures SPY buy-and-hold from this date.
-START_DATE = "2026-11-05"
+START_DATE = "2026-11-05"  # $5k account PA30N8TY6 started trading this evening
 
 
 @dataclass(frozen=True)

@@ -34,9 +34,11 @@ def cmd_status(args):
         a = b.account()
         print(f"== {name} ({a.account_number})  equity ${float(a.equity):,.2f}  cash ${float(a.cash):,.2f}  "
               f"options BP ${float(a.options_buying_power or 0):,.2f}  options max-loss ${options_risk(b):,.0f}")
-        for sym, p in b.stock_positions().items():
-            print(f"   stock {sym} {float(p.qty):g} @ {float(p.avg_entry_price):.2f}  "
-                  f"value ${float(p.market_value):,.0f}  P/L ${float(p.unrealized_pl):,.0f}")
+        for p in b.positions():
+            if p.asset_class.value == "us_option":
+                continue
+            print(f"   {p.asset_class.value.replace('us_equity', 'stock'):<6} {p.symbol} {float(p.qty):g} @ "
+                  f"{float(p.avg_entry_price):,.2f}  value ${float(p.market_value):,.0f}  P/L ${float(p.unrealized_pl):,.0f}")
         for s in b.option_positions():
             print(f"   opt   {s.describe()}  dte {s.dte}  max loss ${s.max_loss:,.0f}")
         for o in b.open_orders():
@@ -133,7 +135,7 @@ def cmd_score(args):
     print(f"Since {START_DATE}:")
     if spy0:
         print(f"  SPY buy-and-hold   {spy[-1][1] / spy0 - 1:+.2%}  ({spy0:.2f} -> {spy[-1][1]:.2f})")
-    for name in ACCOUNTS:
+    for name in ["bot"]:
         bb = Broker(account(name))
         h = bb.portfolio_history(START_DATE)
         eq = [e for e in (h.equity or []) if e]
@@ -152,7 +154,7 @@ def cmd_journal(args):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="paperbot")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("status"); s.add_argument("account", nargs="?", default="all", choices=[*ACCOUNTS, "all"])
+    s = sub.add_parser("status"); s.add_argument("account", nargs="?", default="bot", choices=[*ACCOUNTS, "all"])
     s = sub.add_parser("bot-run"); s.add_argument("--dry-run", action="store_true"); s.add_argument("--force", action="store_true")
     sub.add_parser("signal")
     s = sub.add_parser("chain"); s.add_argument("symbol"); s.add_argument("--cp", default="P", choices=["P", "C"])

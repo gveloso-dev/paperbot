@@ -9,3 +9,5 @@ Since 2026-11-05:
 == claude (PA3PQ5LBB)  equity $99,912.30  cash $25,182.98  options BP $62,547.64  options max-loss $0
    stock QQQ 38 @ 652.05  value $24,736  P/L $-42
    stock SPY 68 @ 735.87  value $49,994  P/L $-46
+
+## 2026-11-05 (evening): switched to the $5k account PA30N8TY6 running ETF strategy + 20% BTC trend. Bought $990 BTC; ETFs fill at the next open.
