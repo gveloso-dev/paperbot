@@ -51,3 +51,6 @@
 {"ts": "2026-11-12T15:37:05+00:00", "event": "signal", "target": {"QLD": 0.0429, "SHY": 0.4571}, "market_open": true, "as_of": "2026-11-11", "qqq": 690.38, "qqq_sma150": 707.79, "qqq_vol20": 0.362, "rp_leg": {"QLD": 0.286, "SHY": 0.714}, "tv_leg": {"SHY": 1.0}, "crypto_as_of": "2026-11-11", "crypto": {"BTC/USD": "73,929.38 vs sma50 81,123.51 -> off", "ETH/USD": "2,053.98 vs sma50 2,442.27 -> off"}}
 {"ts": "2026-11-12T15:37:05+00:00", "event": "no_trades", "equity": 10011.08, "reason": "all holdings within 2% of target"}
 {"ts": "2026-11-12T15:37:10+00:00", "event": "done", "equity": 10010.5, "positions": {"QLD": 456.0, "SHY": 4504.48}}
+{"ts": "2026-11-13T15:27:25+00:00", "event": "signal", "target": {"QLD": 0.0429, "SHY": 0.4571}, "market_open": true, "as_of": "2026-11-12", "qqq": 688.17, "qqq_sma150": 708.31, "qqq_vol20": 0.362, "rp_leg": {"QLD": 0.286, "SHY": 0.714}, "tv_leg": {"SHY": 1.0}, "crypto_as_of": "2026-11-12", "crypto": {"BTC/USD": "71,372.67 vs sma50 80,863.32 -> off", "ETH/USD": "2,017.40 vs sma50 2,428.91 -> off"}}
+{"ts": "2026-11-13T15:27:26+00:00", "event": "no_trades", "equity": 9995.21, "reason": "all holdings within 2% of target"}
+{"ts": "2026-11-13T15:27:31+00:00", "event": "done", "equity": 9995.14, "positions": {"QLD": 439.38, "SHY": 4505.76}}
