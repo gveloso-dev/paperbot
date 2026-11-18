@@ -108,3 +108,10 @@ Since 2026-11-05:
 == bot (PA3F4R2AN)  equity $9,975.46  cash $5,050.01  options BP $7,303.91  options max-loss $0
    stock  QLD 5.65061 @ 75.16  value $418  P/L $-7
    stock  SHY 55.4637 @ 81.59  value $4,508  P/L $-17
+## 2026-11-18
+Since 2026-11-05:
+  SPY buy-and-hold   -0.41%  (733.00 -> 730.02)
+  bot                -0.20%  ($10,000 -> $9,980)
+== bot (PA3F4R2AN)  equity $9,980.19  cash $5,050.01  options BP $7,305.85  options max-loss $0
+   stock  QLD 5.65061 @ 75.16  value $418  P/L $-6
+   stock  SHY 55.4637 @ 81.59  value $4,512  P/L $-14
