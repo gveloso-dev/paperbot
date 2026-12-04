@@ -112,3 +112,6 @@
 {"ts": "2026-12-03T16:53:41+00:00", "event": "order", "symbol": "QLD", "side": "sell", "notional": 434.08, "full_exit": true, "dry": false}
 {"ts": "2026-12-03T16:53:43+00:00", "event": "order", "symbol": "SHY", "side": "buy", "notional": 442.8, "full_exit": false, "dry": false}
 {"ts": "2026-12-03T16:53:48+00:00", "event": "done", "equity": 9982.75, "positions": {"SHY": 4941.45}}
+{"ts": "2026-12-04T22:11:14+00:00", "event": "signal", "target": {"SHY": 0.5}, "market_open": false, "as_of": "2026-12-03", "qqq": 672.16, "qqq_sma150": 708.89, "qqq_vol20": 0.481, "rp_leg": {"SHY": 1.0}, "tv_leg": {"SHY": 1.0}, "crypto_as_of": "2026-12-03", "crypto": {"BTC/USD": "52,754.32 vs sma50 71,336.44 -> off", "ETH/USD": "1,611.44 vs sma50 2,050.93 -> off"}}
+{"ts": "2026-12-04T22:11:15+00:00", "event": "no_trades", "equity": 9990.65, "reason": "all holdings within 2% of target"}
+{"ts": "2026-12-04T22:11:20+00:00", "event": "done", "equity": 9990.65, "positions": {"SHY": 4949.37}}
