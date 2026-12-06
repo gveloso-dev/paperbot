@@ -1,6 +1,6 @@
 # How the bot's strategy was chosen
 
-**Live strategy, "Ultimate Bot" (since 2026-11-05, $10,000 paper account PA3F4R2AN). Goal: the most long-run growth
+**Live strategy, "Ultimate Bot" (since 2026-11-05, $10,000 paper account). Goal: the most long-run growth
 that history shows survives every crash; no drawdown cap.**
 - **50% ETF strategy:** 30% trend-filtered 2x risk parity (QLD/UBT/UGL, monthly) + 70% TQQQ (3x QQQ) while QQQ is
   above its 150-day average and 20-day volatility is under 30%; SHY otherwise.
