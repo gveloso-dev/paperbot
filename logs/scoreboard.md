@@ -290,3 +290,9 @@ Since 2026-11-05:
   bot                +0.05%  ($10,000 -> $10,005)
 == bot (PA3F4R2AN)  equity $10,004.99  cash $5,041.28  options BP $7,523.13  options max-loss $0
    stock  SHY 60.9228 @ 81.55  value $4,964  P/L $-4
+## 2026-12-17
+Since 2026-11-05:
+  SPY buy-and-hold   -2.22%  (733.00 -> 716.71)
+  bot                -0.02%  ($10,000 -> $9,998)
+== bot (PA3F4R2AN)  equity $9,997.96  cash $5,041.28  options BP $7,519.62  options max-loss $0
+   stock  SHY 60.9228 @ 81.55  value $4,957  P/L $-11
